@@ -20,8 +20,9 @@ let vapidConfigured = false
 function legacyVapidDetails() {
   const keys = JSON.parse(fs.readFileSync(legacyVapidKeysPath(), 'utf-8'))
   if (!keys.public_key || !keys.private_key) throw new Error('旧 VAPID 密钥不完整')
+  const rawSubject = keys.subject || vapidSubject()
   return {
-    subject: keys.subject || vapidSubject(),
+    subject: rawSubject.includes('@') && !rawSubject.includes(':') ? `mailto:${rawSubject}` : rawSubject,
     publicKey: keys.public_key,
     privateKey: keys.private_key
   }
