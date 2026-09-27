@@ -35,6 +35,10 @@ export function vapidKeysPath() {
   return path.join(pushRoot(), 'vapid_keys.json')
 }
 
+export function legacyVapidKeysPath() {
+  return path.join(pushRoot(), 'legacy_vapid_keys.json')
+}
+
 export function subscriptionsPath() {
   return path.join(pushRoot(), 'subscriptions.json')
 }

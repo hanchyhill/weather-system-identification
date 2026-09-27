@@ -7,7 +7,7 @@ import path from 'node:path'
 
 import webpush from 'web-push'
 
-import { lastPushedPath, productsRoot, vapidKeysPath, vapidSubject } from './config.js'
+import { lastPushedPath, legacyVapidKeysPath, productsRoot, vapidKeysPath, vapidSubject } from './config.js'
 import { listSubscriptions, removeMany } from './subscriptionStore.js'
 
 function log(message) {
@@ -16,6 +16,16 @@ function log(message) {
 }
 
 let vapidConfigured = false
+
+function legacyVapidDetails() {
+  const keys = JSON.parse(fs.readFileSync(legacyVapidKeysPath(), 'utf-8'))
+  if (!keys.public_key || !keys.private_key) throw new Error('旧 VAPID 密钥不完整')
+  return {
+    subject: keys.subject || vapidSubject(),
+    publicKey: keys.public_key,
+    privateKey: keys.private_key
+  }
+}
 
 function ensureVapid() {
   if (vapidConfigured) return true
@@ -91,11 +101,21 @@ export async function sendToAll(payload) {
   const data = JSON.stringify(payload)
   let sent = 0
   const expired = []
+  let legacyDetails
+  if (subscriptions.some((subscription) => subscription.vapidKeyId === 'legacy')) {
+    try {
+      legacyDetails = legacyVapidDetails()
+    } catch (error) {
+      log(`旧 VAPID 密钥加载失败：${error && error.message}`)
+    }
+  }
 
   await Promise.all(
     subscriptions.map(async (subscription) => {
       try {
-        await webpush.sendNotification(subscription, data)
+        if (subscription.vapidKeyId === 'legacy' && !legacyDetails) return
+        const options = subscription.vapidKeyId === 'legacy' ? { vapidDetails: legacyDetails } : undefined
+        await webpush.sendNotification(subscription, data, options)
         sent += 1
       } catch (error) {
         const status = error && error.statusCode
