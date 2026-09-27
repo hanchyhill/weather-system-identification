@@ -163,7 +163,8 @@ class ArchiveMoveTests(unittest.TestCase):
         for name in ("2026070400", "2026072912"):
             self._seed(name)
         moved, failed = run_archive(
-            self.hot, self.cold, retention_days=7, keep_newest=0
+            self.hot, self.cold, retention_days=7, keep_newest=0,
+            now=datetime(2026, 8, 1, tzinfo=timezone.utc),
         )
         self.assertEqual((moved, failed), (1, 0))
         self.assertTrue((self.cold / "products/2026070400/manifest.json").exists())

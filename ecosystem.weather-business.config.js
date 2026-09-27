@@ -16,7 +16,10 @@ const outputRoot = process.env.WEATHER_OUTPUT_ROOT || '/srv/weather/hot/data';
 const productsRoot = process.env.WEATHER_PRODUCTS_ROOT || path.posix.join(outputRoot, 'products');
 // 冷盘（NFS）：超过保留期的时次迁移到这里，由 nginx 在热盘未命中时回落。
 // 置空则不启用归档。
-const coldRoot = process.env.WEATHER_COLD_ROOT || '/data/weather_vis';
+// An explicitly empty value disables archival on hosts with a single data volume.
+const coldRoot = process.env.WEATHER_COLD_ROOT === undefined
+  ? '/data/weather_vis'
+  : process.env.WEATHER_COLD_ROOT;
 const hotRetentionDays = process.env.WEATHER_HOT_RETENTION_DAYS || '7';
 const home = process.env.HOME || '';
 const pathPrefix = home ? `${home}/.local/bin:` : '';

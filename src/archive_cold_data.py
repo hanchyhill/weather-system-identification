@@ -149,13 +149,14 @@ def run_archive(
     retention_days: int = DEFAULT_RETENTION_DAYS,
     dry_run: bool = False,
     keep_newest: int = KEEP_NEWEST_COUNT,
+    now: datetime | None = None,
 ) -> tuple[int, int]:
     """迁移所有超期时次，返回 ``(成功数, 失败数)``。"""
     if hot_root.resolve() == cold_root.resolve():
         _log("热盘与冷盘路径相同，跳过归档")
         return (0, 0)
 
-    expired = expired_init_times(hot_root, retention_days, keep_newest=keep_newest)
+    expired = expired_init_times(hot_root, retention_days, now=now, keep_newest=keep_newest)
     if not expired:
         _log(f"没有超过 {retention_days} 天的时次需要迁移")
         return (0, 0)

@@ -10,7 +10,7 @@ PY_CONFIG="${PROJECT_ROOT}/ecosystem.weather-business.config.js"
 export WEATHER_OUTPUT_ROOT="${WEATHER_OUTPUT_ROOT:-/srv/weather/hot/data}"
 export WEATHER_PRODUCTS_ROOT="${WEATHER_PRODUCTS_ROOT:-${WEATHER_OUTPUT_ROOT}/products}"
 # 冷盘（NFS）：draw_schedule 每天把超过保留期的时次迁移到此处；置空则不归档。
-export WEATHER_COLD_ROOT="${WEATHER_COLD_ROOT:-/data/weather_vis}"
+export WEATHER_COLD_ROOT="${WEATHER_COLD_ROOT-/data/weather_vis}"
 export WEATHER_HOT_RETENTION_DAYS="${WEATHER_HOT_RETENTION_DAYS:-7}"
 
 # 默认不在服务器上构建前端：dist/ 应在本地测试环境构建好后上传到服务器。
